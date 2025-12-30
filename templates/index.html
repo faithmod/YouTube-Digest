@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Digest Settings</title>
+    <link rel="icon" href="static/winky.png" type="image/png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; /* keeps padding consistent */
+        }
+        
+        body {
+            font-family: consolas, monospace;
+            background: linear-gradient(159deg, #0d0303 0%, #63423f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: #0d0303;
+            border-radius: 8px;
+            border-top: 10px double #b04d46;
+            border-bottom: 5px solid #b04d46;
+            max-width: 40%;
+            padding: 40px;
+            margin: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #b04d46;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 300;
+        }
+
+        hr {
+            margin-bottom: 20px;
+            margin-top: 20px;
+            border: 1px solid #b04d46;
+        }
+        
+        .subtitle {
+            color: #bc827b;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e3c1bf;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .help-text {
+            font-size: 12px;
+            color: #bc827b;
+            margin-top: 5px;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #1a0d0c;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background-color: #3d1b19;
+            color: #e3c1bf;
+        }
+        
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #b04d46;
+            box-shadow: 0 0 0 3px rgba(209, 155, 141, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(70deg, #e3c1bf 0%, #b04d46 100%);
+            color: #0d0303;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 300;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(110, 57, 26, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        
+        .flash {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 14px;
+            color: #e3c1bf;
+        }
+        
+        .flash.success {
+            border: 1px solid #155724;
+
+        }
+        
+        .flash.error {
+            border: 1px solid #721c24;
+        }
+        
+        select option {
+            padding: 8px;
+            border-radius: 4px;
+            margin: 2px 0;
+        }
+        
+        select option:hover {
+            background-color: #644846;
+            color: #0d0303;
+        }
+        
+        select option:checked {
+            background: linear-gradient(70deg, #e3c1bf 0%, #b04d46 100%);
+            color: #0d0303;
+        }
+
+        select::-webkit-scrollbar {
+            background-color: #b04d46;
+            border-style: none;
+            border-radius: 4px;
+        }
+
+        select::-webkit-scrollbar-thumb {
+            background-color: #e3c1bf;
+            border-style: none;
+            border-radius: 4px;
+        }
+    </style>
+    <script>
+        function e(options, text) { // function that shows selected options!
+            list = [];
+            selected = "None";
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].selected == true) {
+                    list.push(options[i].label);
+                };
+            };
+            if (list.length > 0) {
+                selected = list.join(", ");
+            };
+            text.innerHTML = `Currently selected: ` + selected;
+        };
+        document.addEventListener('DOMContentLoaded', function() {
+            let options = document.getElementById("priority_channels");
+            let text = document.getElementById("options");
+
+            e(options, text); // runs at the start to get options saved to settings
+            options.addEventListener('click', function() {
+                e(options, text);
+            });
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>YouTube Digest Settings</h1>
+        <p class="subtitle">Configure your daily video digest preferences</p>
+        <hr>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %} <!-- gets all flash messages with categories (success/error) and stores in temp var messages-->
+            {% if messages %} <!-- if flash messages are found-->
+                <div class="flash-messages">
+                    {% for category, message in messages %} <!-- displays each message using their catergory for styling-->
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" action="/save">
+            <div class="form-group">
+                <label for="sender_name">Sender Name</label>
+                <input type="text" id="sender_name" name="sender_name" value="{{ settings.sender_name }}">
+                <div class="help-text">Choose a sender name to display (optional).</div>
+            </div>
+
+            <div class="form-group">
+                <label for="recipient_email">Recipient Email</label>
+                <input type="email" id="recipient_email" name="recipient_email" value="{{ settings.recipient_email }}" required autofocus>
+                <div class="help-text">Choose the email the digest will be sent to.</div>
+            </div>
+            
+            
+            <div class="form-group">
+                <label for="hours">Time Window <i>(hours)</i></label>
+                <input type="number" id="hours" name="hours" 
+                       value="{{ settings.hours }}" min="1" max="168" required>
+                <div class="help-text">Fetch videos from the last X hours (1-168).</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="priority_channels">Priority Channels</label>
+                <div class="help-text" id="options" style="margin-bottom: 5px;"></div>
+                <select id="priority_channels" name="priority_channels" multiple size="5">
+                    {% if channels %}
+                        {% for channel in channels %}
+                            <option value="{{ channel.id }}" 
+                                {% if channel.id in settings.get('priority_channels', []) %}selected{% endif %}>
+                                {{ channel.title }}
+                            </option>
+                        {% endfor %}
+                    {% else %}
+                        <option disabled>No channels loaded - please authenticate</option>
+                    {% endif %}
+                </select>
+                <div class="help-text">Hold Ctrl (Windows) or Cmd (Mac) to select/deselect multiple channels (optional).</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="max_results_per_channel">Max Activities Per Channel</label>
+                <input type="number" id="max_results_per_channel" name="max_results_per_channel" 
+                       value="{{ settings.max_results_per_channel }}" min="1" max="50" required>
+                <div class="help-text">Maximum number of activities to fetch from each channel (1-50)</div>
+            </div>
+            
+            <button type="submit" style="margin-bottom: 20px;">Save Settings</button>
+        </form>
+        <form method="POST" action="/email">
+            <button type="submit" style="background: linear-gradient(70deg, #b04d46 0%, #640b05 100%); border: 3px solid #721c24;">Send Email</button>
+            <div class="help-text"><i>May take up to a minute to fetch your data.</i></div>
+        </form>
+    </div>
+</body>
+</html>
